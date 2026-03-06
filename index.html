@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Alfa-Bia">
+    <meta name="theme-color" content="#E3F2FD">
+    <title>Alfa-Bia - Alfabetização para Crianças</title>
+    
+    <!-- Google Fonts - Nunito (arredondada e amigável) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FFF9E6 0%, #E3F2FD 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        /* Prevenir zoom no iOS */
+        input, select, textarea, button {
+            font-size: 16px;
+        }
+
+        /* Cabeçalho */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #4A90E2;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo span {
+            color: #FFB74D;
+        }
+
+        /* Toggle de Modo */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .mode-btn {
+            padding: 8px 20px;
+            border: 2px solid #4A90E2;
+            background: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4A90E2;
+        }
+
+        .mode-btn.active {
+            background: #4A90E2;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .mode-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Seletor de Letras */
+        .letter-selector {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            max-width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .letter-selector.hidden {
+            opacity: 0;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .letter-selector-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4A90E2;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .letter-option {
+            padding: 8px 4px;
+            background: white;
+            border: 2px solid #4A90E2;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #4A90E2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .letter-option:active {
+            transform: scale(0.95);
+        }
+
+        .letter-option.selected {
+            background: #4A90E2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.4);
+        }
+
+        .letter-option.all-letters {
+            grid-column: span 2;
+            background: #66BB6A;
+            border-color: #66BB6A;
+            color: white;
+            font-size: 12px;
+        }
+
+        .letter-option.all-letters.selected {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        @media (max-width: 400px) {
+            .letter-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 4px;
+            }
+            
+            .letter-option {
+                padding: 6px 2px;
+                font-size: 12px;
+            }
+            
+            .letter-option.all-letters {
+                font-size: 11px;
+            }
+        }
+
+        /* Área Principal de Exibição */
+        .display-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+            min-height: 0;
+        }
+
+        .word-display {
+            font-size: 140px;
+            font-weight: 800;
+            color: #2E3B4E;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .word-display.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .waiting-message {
+            font-size: 24px;
+            font-weight: 600;
+            color: #666;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Indicador de Letra Atual */
+        .letter-indicator {
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #4A90E2;
+            background: white;
+            padding: 6px 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .letter-indicator.show {
+            opacity: 1;
+        }
+
+        /* Barra de Progresso - REMOVIDA */
+        .progress-container {
+            display: none;
+        }
+
+        /* Timer - REMOVIDO */
+        .timer-container {
+            display: none;
+        }
+
+        /* Info de Rodada */
+        .round-info {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .round-info.show {
+            opacity: 1;
+        }
+
+        /* Controles */
+        .controls {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Controle de Tempo */
+        .time-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(74, 144, 226, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .time-control.hidden {
+            opacity: 0;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .time-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #4A90E2;
+        }
+
+        /* Botão de Som */
+        .sound-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #FFB74D;
+            background: white;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            margin-left: 5px;
+        }
+
+        .sound-btn.active {
+            background: #FFB74D;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.9);
+        }
+
+        .time-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #4A90E2;
+            background: white;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: 700;
+            color: #4A90E2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-btn:active {
+            transform: scale(0.9);
+            background: #4A90E2;
+            color: white;
+        }
+
+        .time-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .time-display {
+            min-width: 55px;
+            padding: 6px 12px;
+            background: white;
+            border: 2px solid #4A90E2;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #4A90E2;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            flex: 1;
+            min-width: 85px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #66BB6A, #4CAF50);
+            color: white;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #FFB74D, #FFA726);
+            color: white;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #EF5350, #E53935);
+            color: white;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Contador de Ciclos */
+        .cycle-counter {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+        }
+
+        /* Animações */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeOutScale {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+
+        /* Cores de fundo por letra */
+        body.letter-B { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); }
+        body.letter-C { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+        body.letter-D { background: linear-gradient(135deg, #FFF9C4, #FFF59D); }
+        body.letter-F { background: linear-gradient(135deg, #FCE4EC, #F8BBD0); }
+        body.letter-G { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); }
+        body.letter-H { background: linear-gradient(135deg, #E0F2F1, #B2DFDB); }
+        body.letter-J { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+        body.letter-L { background: linear-gradient(135deg, #E1F5FE, #B3E5FC); }
+        body.letter-M { background: linear-gradient(135deg, #F1F8E9, #DCEDC8); }
+        body.letter-N { background: linear-gradient(135deg, #FBE9E7, #FFCCBC); }
+        body.letter-P { background: linear-gradient(135deg, #EDE7F6, #D1C4E9); }
+        body.letter-Q { background: linear-gradient(135deg, #E0F7FA, #B2EBF2); }
+        body.letter-R { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); }
+        body.letter-S { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); }
+        body.letter-T { background: linear-gradient(135deg, #FFF8E1, #FFECB3); }
+        body.letter-V { background: linear-gradient(135deg, #E0F2F1, #B2DFDB); }
+        body.letter-X { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); }
+        body.letter-Z { background: linear-gradient(135deg, #FCE4EC, #F8BBD0); }
+
+        /* Responsivo */
+        @media (max-width: 400px) {
+            .word-display {
+                font-size: 100px;
+            }
+            
+            .logo {
+                font-size: 24px;
+            }
+            
+            .mode-btn {
+                padding: 6px 16px;
+                font-size: 12px;
+            }
+            
+            .control-btn {
+                font-size: 13px;
+                padding: 10px 14px;
+                min-width: 80px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .word-display {
+                font-size: 180px;
+            }
+        }
+
+        @media (orientation: landscape) {
+            .word-display {
+                font-size: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <div class="header">
+        <div class="logo">Alfa<span>Bia</span></div>
+        <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="syllables" onclick="switchMode('syllables')">
+                📝 Sílabas
+            </button>
+            <button class="mode-btn" data-mode="words" onclick="switchMode('words')">
+                📖 Palavras
+            </button>
+        </div>
+        
+        <!-- Seletor de Letras -->
+        <div class="letter-selector" id="letterSelector">
+            <div class="letter-selector-title">🎯 Escolha a letra para praticar:</div>
+            <div class="letter-grid" id="letterGrid">
+                <button class="letter-option all-letters selected" onclick="selectLetter('ALL')">
+                    TODAS
+                </button>
+                <button class="letter-option" onclick="selectLetter('B')">B</button>
+                <button class="letter-option" onclick="selectLetter('C')">C</button>
+                <button class="letter-option" onclick="selectLetter('D')">D</button>
+                <button class="letter-option" onclick="selectLetter('F')">F</button>
+                <button class="letter-option" onclick="selectLetter('G')">G</button>
+                <button class="letter-option" onclick="selectLetter('H')">H</button>
+                <button class="letter-option" onclick="selectLetter('J')">J</button>
+                <button class="letter-option" onclick="selectLetter('L')">L</button>
+                <button class="letter-option" onclick="selectLetter('M')">M</button>
+                <button class="letter-option" onclick="selectLetter('N')">N</button>
+                <button class="letter-option" onclick="selectLetter('P')">P</button>
+                <button class="letter-option" onclick="selectLetter('Q')">Q</button>
+                <button class="letter-option" onclick="selectLetter('R')">R</button>
+                <button class="letter-option" onclick="selectLetter('S')">S</button>
+                <button class="letter-option" onclick="selectLetter('T')">T</button>
+                <button class="letter-option" onclick="selectLetter('V')">V</button>
+                <button class="letter-option" onclick="selectLetter('X')">X</button>
+                <button class="letter-option" onclick="selectLetter('Z')">Z</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área de Exibição -->
+    <div class="display-area">
+        <div class="word-display" id="wordDisplay">
+            <div class="waiting-message">
+                👋 Olá!<br>
+                Escolha uma letra e clique em <strong>INICIAR</strong>
+            </div>
+        </div>
+        
+        <div class="letter-indicator" id="letterIndicator"></div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-label">Progresso na Letra Atual</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+        
+        <div class="timer-container" id="timerContainer">
+            <div class="timer-circle">
+                <svg class="timer-svg" width="50" height="50">
+                    <circle class="timer-circle-bg" cx="25" cy="25" r="22"></circle>
+                    <circle class="timer-circle-progress" id="timerProgress" cx="25" cy="25" r="22" 
+                            stroke-dasharray="138" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="timer-text" id="timerText">0</div>
+            </div>
+        </div>
+        
+        <div class="round-info" id="roundInfo"></div>
+    </div>
+
+    <!-- Controles -->
+    <div class="controls">
+        <!-- Controle de Tempo -->
+        <div class="time-control" id="timeControl">
+            <span class="time-label">⏱️ Tempo:</span>
+            <button class="time-btn" id="decreaseTimeBtn" onclick="decreaseTime()">−</button>
+            <div class="time-display" id="timeDisplay">10s</div>
+            <button class="time-btn" id="increaseTimeBtn" onclick="increaseTime()">+</button>
+            <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Ligar/Desligar Som">🔊</button>
+        </div>
+        
+        <div class="control-buttons">
+            <button class="control-btn btn-start" id="startBtn" onclick="start()">
+                ▶ INICIAR
+            </button>
+            <button class="control-btn btn-pause" id="pauseBtn" onclick="togglePause()" disabled>
+                ⏸ PAUSAR
+            </button>
+            <button class="control-btn btn-stop" id="stopBtn" onclick="stop()" disabled>
+                ⏹ PARAR
+            </button>
+        </div>
+        <div class="cycle-counter" id="cycleCounter">Ciclos completados: 0</div>
+    </div>
+
+    <script>
+        // Dados do App
+        const SYLLABLES = {
+            B: ['Ba', 'Bê', 'Bi', 'Bo', 'Bu'],
+            C: ['Ca', 'Ce', 'Ci', 'Co', 'Cu'],
+            D: ['Da', 'Dê', 'Di', 'Do', 'Du'],
+            F: ['Fa', 'Fê', 'Fi', 'Fo', 'Fu'],
+            G: ['Ga', 'Gê', 'Gi', 'Go', 'Gu'],
+            H: ['Ha', 'Hê', 'Hi', 'Ho', 'Hu'],
+            J: ['Ja', 'Je', 'Ji', 'Jo', 'Ju'],
+            L: ['La', 'Lê', 'Li', 'Lo', 'Lu'],
+            M: ['Ma', 'Mê', 'Mi', 'Mo', 'Mu'],
+            N: ['Na', 'Nê', 'Ni', 'No', 'Nu'],
+            P: ['Pa', 'Pê', 'Pi', 'Po', 'Pu'],
+            Q: ['Qua', 'Que', 'Qui', 'Quo'],
+            R: ['Ra', 'Rê', 'Ri', 'Ro', 'Ru'],
+            S: ['Sa', 'Sê', 'Si', 'So', 'Su'],
+            T: ['Ta', 'Tê', 'Ti', 'To', 'Tu'],
+            V: ['Va', 'Vê', 'Vi', 'Vo', 'Vu'],
+            X: ['Xa', 'Xe', 'Xi', 'Xo', 'Xu'],
+            Z: ['Za', 'Ze', 'Zi', 'Zo', 'Zu']
+        };
+
+        const WORDS = {
+            B: ['Baleia', 'Bebê', 'Bico', 'Bola', 'Bule'],
+            C: ['Cama', 'Cedo', 'Cinto', 'Copa', 'Cubo'],
+            D: ['Data', 'Dedo', 'Dica', 'Dona', 'Duna'],
+            F: ['Faca', 'Feto', 'Figo', 'Foca', 'Fumo'],
+            G: ['Gato', 'Gelo', 'Girafa', 'Gola', 'Gula'],
+            H: ['Hamster', 'Herói', 'Hipopótamo', 'Homem', 'Humor'],
+            J: ['Jato', 'Jacaré', 'Jiló', 'Jogo', 'Juro'],
+            L: ['Lago', 'Leão', 'Lima', 'Loja', 'Lua'],
+            M: ['Mapa', 'Mesa', 'Mico', 'Moto', 'Mula'],
+            N: ['Navio', 'Neto', 'Ninho', 'Nome', 'Nuvem'],
+            P: ['Pato', 'Pêra', 'Pino', 'Povo', 'Pula'],
+            Q: ['Quadro', 'Queijo', 'Quilômetro', 'Quorum'],
+            R: ['Rato', 'Rede', 'Rico', 'Roda', 'Rumo'],
+            S: ['Sapo', 'Sede', 'Sino', 'Sopa', 'Sumo'],
+            T: ['Tatu', 'Tela', 'Tigre', 'Tomate', 'Tubo'],
+            V: ['Vaca', 'Vela', 'Vila', 'Vovó', 'Vulcão'],
+            X: ['Xale', 'Xeque', 'Xixi', 'Xodó', 'Xuxa'],
+            Z: ['Zebra', 'Zero', 'Zinco', 'Zona', 'Zuzu']
+        };
+
+        const LETTERS = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'X', 'Z'];
+
+        // Estado do App
+        let currentMode = 'syllables';
+        let isRunning = false;
+        let isPaused = false;
+        let selectedLetter = 'ALL';
+        let workingLetters = [...LETTERS];
+        let currentLetterIndex = 0;
+        let currentItemIndex = 0;
+        let currentTime = 10;
+        let baseTime = 10;
+        let cyclesCompleted = 0;
+        let itemTimer = null;
+        let countdownTimer = null;
+        let timeRemaining = 0;
+        let wakeLockSentinel = null;
+        let soundEnabled = true; // Som ligado por padrão
+        const MIN_TIME = 3;
+        const MAX_TIME = 15;
+
+        // Som de sininho (frequência de estrelas)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playCelebrationSound() {
+            if (!soundEnabled) return;
+            
+            const now = audioContext.currentTime;
+            
+            // Sininho de estrelas (3 notas ascendentes)
+            const notes = [523.25, 659.25, 783.99]; // Dó, Mi, Sol
+            
+            notes.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = freq;
+                oscillator.type = 'sine';
+                
+                const startTime = now + (index * 0.15);
+                gainNode.gain.setValueAtTime(0.3, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+                
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.4);
+            });
+        }
+
+        // Elementos DOM
+        const wordDisplay = document.getElementById('wordDisplay');
+        const letterIndicator = document.getElementById('letterIndicator');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const timerContainer = document.getElementById('timerContainer');
+        const timerText = document.getElementById('timerText');
+        const timerProgress = document.getElementById('timerProgress');
+        const roundInfo = document.getElementById('roundInfo');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const cycleCounter = document.getElementById('cycleCounter');
+        const letterSelector = document.getElementById('letterSelector');
+        const letterGrid = document.getElementById('letterGrid');
+        const timeControl = document.getElementById('timeControl');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const increaseTimeBtn = document.getElementById('increaseTimeBtn');
+        const decreaseTimeBtn = document.getElementById('decreaseTimeBtn');
+        const soundBtn = document.getElementById('soundBtn');
+
+        // Alternar Som
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+            soundBtn.classList.toggle('active', soundEnabled);
+            
+            // Feedback de teste
+            if (soundEnabled) {
+                playCelebrationSound();
+            }
+        }
+
+        // Selecionar Letra
+        function selectLetter(letter) {
+            if (isRunning) return;
+            
+            selectedLetter = letter;
+            
+            // Atualizar visual
+            document.querySelectorAll('.letter-option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            if (letter === 'ALL') {
+                document.querySelector('.all-letters').classList.add('selected');
+                workingLetters = [...LETTERS];
+            } else {
+                event.target.classList.add('selected');
+                workingLetters = [letter];
+            }
+        }
+
+        // Aumentar Tempo
+        function increaseTime() {
+            if (isRunning) return;
+            if (baseTime < MAX_TIME) {
+                baseTime++;
+                currentTime = baseTime;
+                updateTimeDisplay();
+            }
+        }
+
+        // Diminuir Tempo
+        function decreaseTime() {
+            if (isRunning) return;
+            if (baseTime > MIN_TIME) {
+                baseTime--;
+                currentTime = baseTime;
+                updateTimeDisplay();
+            }
+        }
+
+        // Atualizar Display de Tempo
+        function updateTimeDisplay() {
+            timeDisplay.textContent = `${baseTime}s`;
+            
+            // Atualizar estado dos botões
+            increaseTimeBtn.disabled = baseTime >= MAX_TIME;
+            decreaseTimeBtn.disabled = baseTime <= MIN_TIME;
+        }
+
+        // Trocar Modo
+        function switchMode(mode) {
+            if (isRunning) return;
+            
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+        }
+        
+        // Bloquear/Desbloquear seleção de letra e modo
+        function toggleSelectionLock(locked) {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.disabled = locked;
+            });
+            
+            // Esconder/mostrar seletor de letras e controle de tempo
+            if (locked) {
+                letterSelector.classList.add('hidden');
+                timeControl.classList.add('hidden');
+            } else {
+                letterSelector.classList.remove('hidden');
+                timeControl.classList.remove('hidden');
+            }
+        }
+
+        // Iniciar
+        function start() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            isPaused = false;
+            currentLetterIndex = 0;
+            currentItemIndex = 0;
+            // Usa o baseTime definido pelo usuário
+            currentTime = baseTime;
+            cyclesCompleted = 0;
+            
+            toggleSelectionLock(true);
+            updateUI();
+            updateCycleCounter();
+            showNextItem();
+            
+            // Wake Lock para prevenir sleep
+            requestWakeLock();
+        }
+
+        // Pausar/Continuar
+        function togglePause() {
+            if (!isRunning) return;
+            
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? '▶ CONTINUAR' : '⏸ PAUSAR';
+            
+            if (isPaused) {
+                clearTimers();
+            } else {
+                showNextItem();
+            }
+        }
+
+        // Finalizar Ciclo (automaticamente ao terminar)
+        function finishCycle() {
+            isRunning = false;
+            isPaused = false;
+            clearTimers();
+            releaseWakeLock();
+            
+            toggleSelectionLock(false);
+            
+            // Mensagem de conclusão
+            wordDisplay.innerHTML = '<div class="waiting-message">🎉 Ciclo completo!<br>Clique em <strong>INICIAR</strong> para repetir</div>';
+            wordDisplay.classList.remove('show');
+            setTimeout(() => {
+                wordDisplay.classList.add('show');
+            }, 100);
+            
+            letterIndicator.classList.remove('show');
+            roundInfo.classList.remove('show');
+            document.body.className = '';
+            
+            updateUI();
+        }
+        
+        // Parar (botão manual)
+        function stop() {
+            isRunning = false;
+            isPaused = false;
+            clearTimers();
+            releaseWakeLock();
+            
+            toggleSelectionLock(false);
+            
+            // Reset UI
+            wordDisplay.innerHTML = '<div class="waiting-message">👋 Olá!<br>Escolha uma letra e clique em <strong>INICIAR</strong></div>';
+            wordDisplay.classList.remove('show');
+            letterIndicator.classList.remove('show');
+            roundInfo.classList.remove('show');
+            document.body.className = '';
+            
+            // NÃO reseta o tempo - mantém o tempo atual do usuário
+            cyclesCompleted = 0;
+            updateCycleCounter();
+            
+            updateUI();
+        }
+
+        // Mostrar Próximo Item
+        function showNextItem() {
+            if (!isRunning || isPaused) return;
+            
+            const currentLetter = workingLetters[currentLetterIndex];
+            const items = currentMode === 'syllables' ? SYLLABLES[currentLetter] : WORDS[currentLetter];
+            const currentItem = items[currentItemIndex];
+            
+            // Atualizar cor de fundo
+            document.body.className = `letter-${currentLetter}`;
+            
+            // Atualizar indicadores
+            letterIndicator.textContent = `Letra ${currentLetter}`;
+            letterIndicator.classList.add('show');
+            
+            // Info da rodada (SEM barra de progresso e timer)
+            roundInfo.textContent = `Ciclo ${cyclesCompleted + 1} — ${currentTime}s por ${currentMode === 'syllables' ? 'sílaba' : 'palavra'}`;
+            roundInfo.classList.add('show');
+            
+            // Exibir palavra/sílaba
+            wordDisplay.textContent = currentItem;
+            wordDisplay.classList.add('show');
+            
+            // Avançar após o tempo
+            itemTimer = setTimeout(() => {
+                wordDisplay.classList.remove('show');
+                
+                setTimeout(() => {
+                    currentItemIndex++;
+                    
+                    // Terminou todas as sílabas/palavras da(s) letra(s) selecionada(s)?
+                    if (currentItemIndex >= items.length) {
+                        currentItemIndex = 0;
+                        currentLetterIndex++;
+                        
+                        // Terminou o ciclo completo?
+                        if (currentLetterIndex >= workingLetters.length) {
+                            // PARA AQUI! Ciclo completo finalizado
+                            cyclesCompleted++;
+                            // Reduz o tempo mas respeita o mínimo de 3s
+                            baseTime = Math.max(MIN_TIME, baseTime - 1);
+                            currentTime = baseTime;
+                            updateTimeDisplay();
+                            updateCycleCounter();
+                            
+                            // TOCAR SOM DE SININHO
+                            playCelebrationSound();
+                            
+                            // Finalizar automaticamente
+                            finishCycle();
+                            return;
+                        }
+                    }
+                    
+                    showNextItem();
+                }, 500);
+            }, currentTime * 1000);
+        }
+
+        // Atualizar UI dos Botões
+        function updateUI() {
+            startBtn.disabled = isRunning;
+            pauseBtn.disabled = !isRunning;
+            stopBtn.disabled = !isRunning;
+        }
+
+        // Atualizar Contador de Ciclos
+        function updateCycleCounter() {
+            cycleCounter.textContent = `Ciclos completados: ${cyclesCompleted}`;
+        }
+
+        // Limpar Timers
+        function clearTimers() {
+            if (itemTimer) clearTimeout(itemTimer);
+            if (countdownTimer) clearInterval(countdownTimer);
+        }
+
+        // Wake Lock API para prevenir sleep
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.log('Wake Lock não suportado:', err);
+            }
+        }
+
+        async function releaseWakeLock() {
+            if (wakeLockSentinel) {
+                await wakeLockSentinel.release();
+                wakeLockSentinel = null;
+            }
+        }
+
+        // Inicializar display de tempo e botão de som
+        updateTimeDisplay();
+        soundBtn.classList.add('active'); // Som ligado por padrão
+        
+        // Simular interação para prevenir sleep (fallback)
+        setInterval(() => {
+            if (isRunning && !isPaused) {
+                document.body.style.transform = 'translateZ(0)';
+            }
+        }, 30000);
+
+        // Prevenir scroll durante uso
+        document.body.addEventListener('touchmove', (e) => {
+            if (isRunning) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
